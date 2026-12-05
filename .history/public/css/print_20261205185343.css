@@ -1,0 +1,363 @@
+/* ============================================================
+   OMR for U - A4 Portrait Print / PDF Template (#printReport)
+   Drop-in replacement for css/print.css.
+   All class names used by the current printReport.js are kept.
+   Classes marked (optional) only show up if printReport.js uses them.
+   ============================================================ */
+
+/* Hidden on screen, shown only when printing */
+.print-report { display: none; }
+
+@media print {
+
+  /* ---------- Page setup ---------- */
+  @page {
+    size: A4 portrait;
+    margin: 12mm 12mm 16mm;
+
+    /* Page numbers and running footer.
+       Supported by current Chrome/Edge (131+). Other browsers simply ignore these. */
+    @bottom-left {
+      content: "OMR for U";
+      font: 7.5pt system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #64748B;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font: 7.5pt system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #64748B;
+    }
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: var(--print-ink, #0F172A) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* ---------- Hide every interactive part of the app ---------- */
+  #screen-home,
+  #screen-omr,
+  #screen-review,
+  .toast-region,
+  .app-banner,
+  .pause-overlay,
+  dialog,
+  dialog.omr-dialog,
+  .legal-dialog,
+  .legal-open-btn,
+  .no-print {
+    display: none !important;
+  }
+
+  /* ---------- Report container ---------- */
+  .print-report {
+    display: block !important;
+    width: 100%;
+    font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+    font-size: 9pt;
+    line-height: 1.35;
+    color: var(--print-ink, #0F172A);
+  }
+
+  .print-report,
+  .print-report * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-sizing: border-box;
+  }
+
+  .print-report p { orphans: 3; widows: 3; margin: 0 0 4px; }
+  .print-report h1,
+  .print-report h2,
+  .print-report h3 { break-after: avoid; page-break-after: avoid; }
+  .print-report a { color: inherit; text-decoration: none; }
+  .print-report a[href]::after { content: none !important; }
+  .print-report svg { max-width: 100%; }
+
+  /* Running header on every page (table thead repeats) */
+  .pr-page-table { width: 100%; border-collapse: collapse; }
+  .pr-page-table > thead { display: table-header-group; }
+  .pr-page-table > tfoot { display: table-footer-group; }
+  .pr-page-table > tbody > tr > td,
+  .pr-page-table > thead > tr > td,
+  .pr-page-table > thead > tr > th { padding: 0; vertical-align: top; }
+
+  /* ---------- Header ---------- */
+  .pr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 2px solid #2563EB;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .pr-header__app {
+    font-size: 16pt;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #0F172A;
+  }
+  .pr-header__title {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #2563EB;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ---------- Candidate details ---------- */
+  .pr-candidate-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 18px;
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid #2563EB;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 9pt;
+    background: #FFFFFF !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pr-cand-label { font-weight: 700; color: #475569; }
+
+  /* ---------- Summary tiles + donut ---------- */
+  .pr-summary-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pr-summary-tiles {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .pr-tile {
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 6px 8px;
+    text-align: center;
+    background: #F8FAFC !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pr-tile__label {
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    color: #64748B;
+  }
+  .pr-tile__value {
+    font-size: 13pt;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #0F172A;
+  }
+  .pr-tile--green { border-top: 3px solid #16A34A; }
+  .pr-tile--red   { border-top: 3px solid #DC2626; }
+  .pr-tile--blue  { border-top: 3px solid #2563EB; }
+  .pr-tile--green .pr-tile__value { color: #16A34A; }
+  .pr-tile--red .pr-tile__value   { color: #DC2626; }
+  .pr-tile--blue .pr-tile__value  { color: #2563EB; }
+
+  .pr-donut-box { flex-shrink: 0; }
+  .pr-donut-box svg { width: 34mm; height: 34mm; }
+
+  /* ---------- Section headings ---------- */
+  .pr-section-heading {
+    font-size: 10.5pt;
+    font-weight: 800;
+    margin: 12px 0 6px;
+    border-bottom: 1px solid #CBD5E1;
+    padding-bottom: 3px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Symbol key above the answer sheet (optional) */
+  .pr-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 7.5pt;
+    color: #475569;
+    margin: 0 0 6px;
+    break-inside: avoid;
+  }
+
+  /* ---------- OMR style answer sheet ---------- */
+  .pr-omr-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: start;
+  }
+  .pr-omr-block {
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    padding: 4px 6px 5px;
+    background: #FFFFFF !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pr-omr-block__hdr {
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: #475569;
+    border-bottom: 1px solid #E2E8F0;
+    margin-bottom: 3px;
+    padding-bottom: 2px;
+  }
+  .pr-omr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 7.5pt;
+    padding: 1.5px 2px;
+    border-radius: 2px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pr-omr-row:nth-child(even) { background: #F8FAFC !important; }
+
+  /* Row tints by result (optional, only if JS adds these classes) */
+  .pr-omr-row--ok   { background: #DCFCE7 !important; }
+  .pr-omr-row--bad  { background: #FEE2E2 !important; }
+  .pr-omr-row--skip { background: #F1F5F9 !important; }
+
+  .pr-omr-qnum {
+    width: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .pr-omr-bubbles { display: inline-flex; gap: 3px; }
+
+  .pr-bubble {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid #94A3B8;
+    background: #FFFFFF !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6.5pt;
+    font-weight: 700;
+    line-height: 1;
+    color: #334155;
+  }
+  .pr-bubble--filled {
+    background: #2563EB !important;
+    border-color: #2563EB !important;
+    color: #FFFFFF !important;
+  }
+  /* Filled bubble coloured by result (optional) */
+  .pr-bubble--correct { background: #16A34A !important; border-color: #16A34A !important; color: #FFFFFF !important; }
+  .pr-bubble--wrong   { background: #DC2626 !important; border-color: #DC2626 !important; color: #FFFFFF !important; }
+
+  .pr-omr-status {
+    width: 14px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 8.5pt;
+  }
+  .pr-status--ok   { color: #16A34A; }
+  .pr-status--bad  { color: #DC2626; }
+  .pr-status--skip { color: #94A3B8; }
+  .pr-status--un   { color: #64748B; }
+
+  /* ---------- Data tables: time table, section table (optional) ---------- */
+  .pr-time-table,
+  .pr-section-table,
+  .pr-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    margin-bottom: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pr-time-table th, .pr-time-table td,
+  .pr-section-table th, .pr-section-table td,
+  .pr-data-table th, .pr-data-table td {
+    border: 1px solid #CBD5E1;
+    padding: 4px 8px;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .pr-time-table th,
+  .pr-section-table th,
+  .pr-data-table th {
+    background: #EFF6FF !important;
+    color: #1D4ED8;
+    font-weight: 700;
+  }
+  .pr-time-table tr:nth-child(even) td,
+  .pr-section-table tr:nth-child(even) td,
+  .pr-data-table tr:nth-child(even) td { background: #F8FAFC !important; }
+  .pr-time-table tr, .pr-section-table tr, .pr-data-table tr { break-inside: avoid; }
+
+  /* Small tags and accuracy bar (optional) */
+  .pr-tag {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 7pt;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .pr-tag--slow { background: #FEF3C7 !important; color: #92400E; border-color: #F59E0B; }
+  .pr-tag--ok   { background: #DCFCE7 !important; color: #166534; border-color: #16A34A; }
+  .pr-tag--bad  { background: #FEE2E2 !important; color: #991B1B; border-color: #DC2626; }
+
+  .pr-bar {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: #E2E8F0 !important;
+    overflow: hidden;
+  }
+  .pr-bar__fill {
+    height: 100%;
+    width: calc(var(--pct, 0) * 1%);
+    background: #16A34A !important;
+  }
+
+  /* ---------- Notes and footer ---------- */
+  .pr-note {
+    font-size: 7.5pt;
+    color: #64748B;
+    border-left: 3px solid #CBD5E1;
+    padding-left: 8px;
+    margin: 8px 0;
+    break-inside: avoid;
+  }
+  .pr-footer {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px solid #CBD5E1;
+    font-size: 8pt;
+    color: #64748B;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

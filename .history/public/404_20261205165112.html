@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page Not Found - OMR Practice</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --danger: #DC2626;
+      --danger-tint: #FEE2E2;
+    }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    }
+
+    .nf { width: 100%; max-width: 520px; text-align: center; }
+    .nf__label { margin: 0 0 18px; font-size: .95rem; color: var(--muted); }
+
+    /* Bubble grid: 11 columns x 5 rows */
+    .nf__grid {
+      --size: clamp(16px, 5.4vw, 30px);
+      display: grid;
+      grid-template-columns: repeat(11, var(--size));
+      grid-auto-rows: var(--size);
+      gap: clamp(4px, 1.4vw, 8px);
+      justify-content: center;
+      margin: 0 auto 28px;
+    }
+    .nf__bubble { border-radius: 50%; border: 2px solid var(--border); background: #fff; }
+    .nf__bubble.is-blank { border-color: transparent; }
+    .nf__bubble.is-on {
+      animation: fill .28s ease-out forwards;
+      animation-delay: calc(var(--i) * 55ms + 300ms);
+    }
+    @keyframes fill {
+      0%   { background: #fff; border-color: var(--border); transform: scale(1); }
+      55%  { transform: scale(1.22); }
+      100% { background: var(--primary); border-color: var(--primary); transform: scale(1); }
+    }
+
+    /* Text reveals after the last bubble fills */
+    .nf__chip, .nf__title, .nf__text, .nf__btn {
+      opacity: 0;
+      animation: show .4s ease-out forwards;
+      animation-delay: var(--after, 2s);
+    }
+    .nf__chip  { --after: var(--t1, 2s); }
+    .nf__title { --after: calc(var(--t1, 2s) + .15s); }
+    .nf__text  { --after: calc(var(--t1, 2s) + .25s); }
+    .nf__btn   { --after: calc(var(--t1, 2s) + .35s); }
+    @keyframes show { to { opacity: 1; } }
+
+    .nf__chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--danger-tint); color: var(--danger);
+      font-size: .9rem; font-weight: 600;
+    }
+    .nf__title { margin: 16px 0 8px; font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; }
+    .nf__text  { margin: 0 auto 24px; max-width: 42ch; color: var(--muted); line-height: 1.6; }
+    .nf__btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 0 28px; border-radius: 12px;
+      background: var(--primary); color: #fff;
+      font-weight: 600; text-decoration: none; transition: background .15s;
+    }
+    .nf__btn:hover { background: var(--primary-hover); }
+    .nf__btn:focus-visible { outline: 3px solid #93C5FD; outline-offset: 3px; }
+    .nf__fallback { font-size: 4rem; font-weight: 700; color: var(--primary); grid-column: 1 / -1; }
+
+    /* No JS: show everything immediately */
+    @media (scripting: none) {
+      .nf__chip, .nf__title, .nf__text, .nf__btn { opacity: 1; animation: none; }
+    }
+    /* Reduced motion: no animation */
+    @media (prefers-reduced-motion: reduce) {
+      .nf__bubble.is-on { animation: none; background: var(--primary); border-color: var(--primary); }
+      .nf__chip, .nf__title, .nf__text, .nf__btn { opacity: 1; animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="nf">
+    <p class="nf__label">Question 404</p>
+
+    <div id="nf-grid" class="nf__grid" role="img" aria-label="404 drawn with filled OMR bubbles">
+      <noscript><span class="nf__fallback">404</span></noscript>
+    </div>
+
+    <span class="nf__chip">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      Answer not found
+    </span>
+
+    <h1 class="nf__title">This page isn&rsquo;t on the sheet</h1>
+    <p class="nf__text">The link may be broken or the page was moved. If you had an exam running, your answers are still saved on this device.</p>
+
+    <a class="nf__btn" href="/index.html">Back to OMR Practice</a>
+  </main>
+
+  <script>
+    // Draws "404" with OMR bubbles. Each digit is a 3x5 pixel pattern.
+    (function () {
+      var DIGITS = {
+        "4": ["101", "101", "111", "001", "001"],
+        "0": ["111", "101", "101", "101", "111"]
+      };
+      var grid = document.getElementById("nf-grid");
+      if (!grid) return;
+
+      var text = "404", rows = 5, cols = text.length * 3 + (text.length - 1);
+      var frag = document.createDocumentFragment(), order = 0;
+
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var d = Math.floor(c / 4), k = c % 4;
+          var cell = document.createElement("span");
+          cell.className = "nf__bubble";
+          cell.setAttribute("aria-hidden", "true");
+          if (k === 3) {
+            cell.classList.add("is-blank");
+          } else if (DIGITS[text.charAt(d)][r].charAt(k) === "1") {
+            cell.classList.add("is-on");
+            cell.style.setProperty("--i", String(order++));
+          }
+          frag.appendChild(cell);
+        }
+      }
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+      grid.appendChild(frag);
+
+      var seconds = (order * 55 + 300 + 280) / 1000;
+      document.querySelector(".nf").style.setProperty("--t1", seconds.toFixed(2) + "s");
+    })();
+  </script>
+</body>
+</html>

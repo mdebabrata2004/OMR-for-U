@@ -1,0 +1,313 @@
+/* Screen A: Home / Setup styles */
+.home-wrapper {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  padding-top: max(20px, env(safe-area-inset-top, 20px));
+}
+
+.home-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.brand-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.home-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.resume-card {
+  background: var(--primary-tint);
+  border: 1px solid #93C5FD;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.resume-card__info h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--text);
+}
+
+.resume-card__info p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #1E3A8A;
+}
+
+.resume-card__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.setup-card {
+  padding: 24px;
+}
+
+@media (max-width: 575.98px) {
+  .setup-card {
+    padding: 18px 16px;
+  }
+}
+
+.setup-section-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 16px;
+}
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.form-control,
+.form-select {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  min-height: 44px;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-tint);
+}
+
+.segmented-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.segmented-group--4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.segmented-btn {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.segmented-btn[aria-pressed="true"] {
+  background: var(--primary-tint);
+  border-color: var(--primary);
+  color: var(--primary-hover);
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.82rem;
+  margin-top: 4px;
+  min-height: 1.1em;
+}
+
+.seo-info-section {
+  margin-top: 32px;
+  padding: 20px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.seo-info-section h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.home-footer {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* History table inside modal */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 55dvh;
+  overflow-y: auto;
+}
+
+.history-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  background: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.history-item__meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+
+/* ============================================================
+   OMR for U: About section + Legal popup
+   Add to css/home.css.
+   If you pasted the earlier version, DELETE the old .seo-info-list,
+   .legal-item, .legal-body and .seo-info-credit rules first.
+   ============================================================ */
+
+/* ---- About section ---- */
+.seo-info-list { list-style: none; padding: 0; margin: 0 0 8px; }
+.seo-info-list li { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; line-height: 1.5; }
+.seo-info-list .bi { color: var(--primary); font-size: 1.1rem; flex: 0 0 auto; margin-top: 2px; }
+
+.legal-open-btn { min-height: 44px; }
+.seo-info-credit { color: var(--muted); font-size: .9rem; }
+
+/* ---- Legal popup (native <dialog>) ---- */
+.legal-dialog {
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, .25);
+  overflow: hidden;
+}
+.legal-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: legal-in .18s ease-out;
+}
+.legal-dialog::backdrop { background: rgba(15, 23, 42, .5); }
+@keyframes legal-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.legal-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.legal-dialog__title { margin: 0; font-size: 1.1rem; font-weight: 700; }
+
+.legal-dialog__x {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.legal-dialog__x:hover { background: var(--border); color: var(--text); }
+
+.legal-dialog__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+  line-height: 1.65;
+  font-size: .95rem;
+}
+.legal-dialog__body h3 { margin: 22px 0 8px; font-size: 1.02rem; font-weight: 700; }
+.legal-dialog__body h3:first-of-type { margin-top: 6px; }
+.legal-dialog__body p { margin: 0 0 10px; }
+.legal-dialog__body ul { margin: 0 0 8px; padding-left: 20px; }
+.legal-dialog__body li { margin-bottom: 8px; color: #334155; }
+.legal-dialog__meta { color: var(--muted); font-size: .85rem; }
+
+.legal-dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.legal-dialog__foot .btn { min-height: 44px; min-width: 110px; }
+
+.legal-dialog__x:focus-visible,
+.legal-dialog__body:focus-visible,
+.legal-open-btn:focus-visible { outline: 3px solid var(--primary-tint); outline-offset: 2px; }
+
+/* Stop the page behind from scrolling while the popup is open */
+body.legal-open { overflow: hidden; }
+
+@media (max-width: 575.98px) {
+  .legal-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legal-dialog[open] { animation: none; }
+}
+@media print {
+  .legal-dialog, .legal-open-btn { display: none !important; }
+}

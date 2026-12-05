@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OMR For U — Offline Answer Sheet Simulator</title>
+  <meta name="description" content="Practice competitive exams with an offline-first OMR answer sheet. Supports up to 250 questions, countdown timer, question palette, and instant self-evaluation.">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="canonical" href="https://omr-practice.web.app/">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="OMR Practice — Offline Answer Sheet Simulator">
+  <meta property="og:description" content="Practice competitive exams with a realistic, offline-first OMR sheet. Up to 250 questions, timer, palette, and instant self-evaluation.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://omr-practice.web.app/">
+  <meta property="og:image" content="https://omr-practice.web.app/assets/og-image.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OMR Practice — Offline Answer Sheet Simulator">
+  <meta name="twitter:description" content="Offline-first OMR answer sheet simulator with timer, question palette, and instant self-evaluation.">
+  <meta name="twitter:image" content="https://omr-practice.web.app/assets/og-image.png">
+
+  <!-- Icons & Manifest -->
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+
+  <!-- Self-hosted Bootstrap CSS & Bootstrap Icons -->
+  <link rel="stylesheet" href="./assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="./assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+
+  <!-- App Stylesheets -->
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/home.css">
+  <link rel="stylesheet" href="./css/omr.css">
+  <link rel="stylesheet" href="./css/review.css">
+  <link rel="stylesheet" href="./css/print.css">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "OMR Practice",
+      "description": "Offline-first OMR answer sheet simulator with countdown timer, question palette, and self-evaluation.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+  </script>
+</head>
+<body>
+  <noscript>
+    <div class="app-banner app-banner--danger" role="alert">
+      JavaScript is required to run OMR Practice. Please enable JavaScript in your browser settings.
+    </div>
+  </noscript>
+
+  <!-- Global Banners -->
+  <div id="storage-warning-banner" class="app-banner app-banner--warning" role="alert" hidden>
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    <span id="storage-warning-text"></span>
+  </div>
+  <div id="readonly-banner" class="app-banner app-banner--danger" role="alert" hidden>
+    <i class="bi bi-lock-fill" aria-hidden="true"></i>
+    <span>Exam is open in another tab. This tab is read-only to prevent data conflicts.</span>
+  </div>
+
+  <!-- SCREEN A: HOME / SETUP -->
+  <section id="screen-home" class="app-screen" aria-label="Exam Setup">
+    <div class="home-wrapper">
+      <header class="home-header">
+        <div class="brand-lockup">
+          <img src="./assets/icons/icon.svg" alt="" class="brand-logo" width="42" height="42">
+          <div>
+            <h1 class="brand-title">OMR Practice</h1>
+            <p class="brand-subtitle">Realistic offline-first answer sheet</p>
+          </div>
+        </div>
+        <div class="home-header__actions">
+          <span class="status-pill" data-connectivity-pill aria-live="polite">
+            <i class="bi bi-wifi" aria-hidden="true"></i><span>Online</span>
+          </span>
+          <button type="button" id="view-history-btn" class="btn btn-omr-outline btn-sm">
+            <i class="bi bi-clock-history me-1" aria-hidden="true"></i>History
+          </button>
+          <button type="button" id="install-app-btn" class="btn btn-omr-outline btn-sm" hidden>
+            <i class="bi bi-download me-1" aria-hidden="true"></i>Install app
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <!-- Unfinished Exam Resume Card -->
+        <div id="resume-card" class="resume-card" hidden>
+          <div class="resume-card__info">
+            <h2>Unfinished exam found</h2>
+            <p id="resume-card-meta"></p>
+          </div>
+          <div class="resume-card__actions">
+            <button type="button" id="resume-exam-btn" class="btn btn-omr-primary">Resume</button>
+            <button type="button" id="discard-exam-btn" class="btn btn-omr-outline">Discard</button>
+          </div>
+        </div>
+
+        <!-- Setup Form -->
+        <div class="omr-card setup-card">
+          <h2 class="setup-section-title">New Practice Session</h2>
+          <form id="setup-form" novalidate>
+            <div class="mb-3">
+              <label for="candidate-name" class="form-label">Candidate Name</label>
+              <input
+                type="text"
+                id="candidate-name"
+                class="form-control"
+                maxlength="50"
+                autocomplete="name"
+                placeholder="Enter your name"
+                required
+              >
+              <div id="candidate-name-error" class="field-error" aria-live="polite"></div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-sm-6">
+                <label for="total-questions" class="form-label">Number of Questions</label>
+                <select id="total-questions" class="form-select"></select>
+              </div>
+              <div class="col-12 col-sm-6">
+                <span class="form-label d-block" id="options-label">Options per Question</span>
+                <div id="options-per-q-group" class="segmented-group" role="group" aria-labelledby="options-label">
+                  <button type="button" class="segmented-btn" data-value="4" aria-pressed="true">4 (A–D)</button>
+                  <button type="button" class="segmented-btn" data-value="5" aria-pressed="false">5 (A–E)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-sm-6">
+                <label for="exam-time" class="form-label">Exam Time</label>
+                <select id="exam-time" class="form-select">
+                  <option value="15">15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                  <option value="60" selected>1 hour (60m)</option>
+                  <option value="90">1 hour 30m (90m)</option>
+                  <option value="120">2 hours (120m)</option>
+                  <option value="150">2 hours 30m (150m)</option>
+                  <option value="180">3 hours (180m)</option>
+                  <option value="unlimited">Unlimited (Practice Mode)</option>
+                  <option value="custom">Custom minutes…</option>
+                </select>
+              </div>
+              <div class="col-12 col-sm-6" id="custom-minutes-wrap" hidden>
+                <label for="custom-minutes" class="form-label">Custom Minutes</label>
+                <input type="number" id="custom-minutes" class="form-control" min="1" max="600" placeholder="e.g. 75">
+                <div id="custom-minutes-error" class="field-error" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-12 col-sm-6">
+                <span class="form-label d-block" id="neg-label">Negative Marking</span>
+                <div id="negative-mark-group" class="segmented-group segmented-group--4" role="group" aria-labelledby="neg-label">
+                  <button type="button" class="segmented-btn" data-value="0" aria-pressed="true">0</button>
+                  <button type="button" class="segmented-btn" data-value="0.25" aria-pressed="false">-0.25</button>
+                  <button type="button" class="segmented-btn" data-value="0.33" aria-pressed="false">-0.33</button>
+                  <button type="button" class="segmented-btn" data-value="0.5" aria-pressed="false">-0.5</button>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <label for="marks-per-q" class="form-label">Marks per Question</label>
+                <input type="number" id="marks-per-q" class="form-control" min="0.25" max="100" step="0.25" value="1">
+                <div id="marks-per-q-error" class="field-error" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <button type="submit" id="start-exam-btn" class="btn btn-omr-primary w-100" disabled>
+              Start Exam
+            </button>
+          </form>
+        </div>
+
+        
+
+<!-- ================= SECTION ================= -->
+<section class="omr-card-surface seo-info-section" aria-labelledby="about-title">
+  <h2 id="about-title">About OMR for U</h2>
+  <p class="mb-2">
+    OMR for U is a free digital OMR bubble sheet for exam practice. Set up to 250 questions with 4 or 5 options,
+    choose a timed or unlimited practice mode, and add negative marking if you need it.
+  </p>
+  <p class="mb-3">
+    After you submit, check your own answers, then see your score, accuracy and time in a simple dashboard.
+    You can also save a printable PDF report.
+  </p>
+
+  <h3 class="h6 mt-4">Private and safe by design</h3>
+  <ul class="seo-info-list">
+    <li><i class="bi bi-wifi-off" aria-hidden="true"></i> <strong>Works offline.</strong> After your first visit, the whole app runs without internet.</li>
+    <li><i class="bi bi-shield-check" aria-hidden="true"></i> <strong>No permissions needed.</strong> It never asks for your camera, microphone, location, contacts or notifications.</li>
+    <li><i class="bi bi-person-x" aria-hidden="true"></i> <strong>No account, no sign-up.</strong> Nothing to log in to.</li>
+    <li><i class="bi bi-phone" aria-hidden="true"></i> <strong>Your answers stay on your device.</strong> They are never sent to any server. Tap End Exam and everything is erased.</li>
+    <li><i class="bi bi-eye-slash" aria-hidden="true"></i> <strong>No ads and no tracking.</strong> No analytics, no cookies for tracking, no third-party scripts.</li>
+  </ul>
+
+  <h3 class="h6 mt-4">Feedback and support</h3>
+  <p class="mb-3">
+    Found a bug or have an idea? Feel free to write to
+    <a href="mailto:m.debabrata3773@gmail.com?subject=OMR%20for%20U%20feedback">m.debabrata3773@gmail.com</a>.
+  </p>
+
+  <button type="button" class="btn btn-omr-outline legal-open-btn" data-legal-open aria-haspopup="dialog" aria-controls="legal-dialog">
+    <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>See all terms and conditions
+  </button>
+
+  <p class="seo-info-credit mt-4 mb-0">
+    <i class="bi bi-brush" aria-hidden="true"></i> App logo designed by S Dey &middot; &copy; 2026 OMR for U
+  </p>
+</section>
+
+
+<!-- ================= DIALOG (popup with all legal text) ================= -->
+<dialog id="legal-dialog" class="legal-dialog" aria-labelledby="legal-dialog-title">
+  <header class="legal-dialog__head">
+    <h2 id="legal-dialog-title" class="legal-dialog__title">Terms, Privacy and Disclaimer</h2>
+    <button type="button" class="legal-dialog__x" data-legal-close aria-label="Close">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <div class="legal-dialog__body" tabindex="0">
+    <p class="legal-dialog__meta">Last updated: 5 December 2026</p>
+
+    <h3>1. Privacy Policy</h3>
+    <p><strong>Summary:</strong> OMR for U does not collect, sell or share your personal data.</p>
+    <ul>
+      <li><strong>What is saved on your device:</strong> your name, answers, flags, timings, review marks, and settings. These are kept only in your own browser storage so you can resume after a refresh or without internet. They never leave your device.</li>
+      <li><strong>When it is deleted:</strong> tapping End Exam removes the current exam data. Saved history is created only if you choose to save it, and you can delete it from the History screen. You can also clear it any time by clearing this site&rsquo;s data in your browser.</li>
+      <li><strong>App files on your device:</strong> to work offline, your browser keeps a copy of the app&rsquo;s own files (pages, styles, icons). These contain no personal data.</li>
+      <li><strong>Permissions:</strong> the app does not ask for your camera, microphone, location, contacts or notifications.</li>
+      <li><strong>Hosting:</strong> the site is delivered through Firebase Hosting (Google). Like any web host, it may keep standard technical server logs, such as IP address and request time, when you load the site. OMR for U does not read or use these logs.</li>
+      <li><strong>Email:</strong> if you write to us, we use your email only to reply to you.</li>
+      <li><strong>Children:</strong> the app collects no personal data from anyone, including children.</li>
+    </ul>
+
+    <h3>2. Terms of Use</h3>
+    <ul>
+      <li>OMR for U is a free practice tool for personal, non-commercial learning.</li>
+      <li>You use it at your own responsibility. The app is provided &ldquo;as is&rdquo;, without any warranty of any kind.</li>
+      <li>Do not copy, resell or republish the app, its design or its code as your own, and do not try to disrupt or misuse the service.</li>
+      <li>We may update, change or stop the app at any time without notice.</li>
+      <li>These terms are governed by the laws of India. Any dispute falls under the courts of West Bengal, India.</li>
+    </ul>
+
+    <h3>3. Disclaimer</h3>
+    <ul>
+      <li><strong>Self-evaluated results.</strong> The app has no official answer key. Marking an answer correct or wrong is done by you, so scores and accuracy are only as accurate as your own checking.</li>
+      <li><strong>Not an official exam.</strong> OMR for U is a practice tool. It does not predict or guarantee any exam result, rank or score.</li>
+      <li><strong>No affiliation.</strong> The app is independent. It is not affiliated with, endorsed by, or connected to any exam board, university, recruitment agency or coaching institute. Any exam names that appear are used only to describe a practice format, and belong to their respective owners.</li>
+      <li><strong>Your device, your backup.</strong> Data is stored only on your device. Clearing browser data, uninstalling the app or a device fault can remove it, and it cannot be recovered by us.</li>
+      <li><strong>Limitation of liability.</strong> To the fullest extent permitted by law, the creator is not liable for any loss, including lost data, lost time or exam outcomes, arising from the use of this app.</li>
+    </ul>
+
+    <h3>4. Copyright and credits</h3>
+    <ul>
+      <li>&copy; 2026 OMR for U. All rights reserved.</li>
+      <li><strong>App logo designed by S Dey.</strong> The logo and app design may not be reused without permission.</li>
+      <li>Built with <a href="https://getbootstrap.com" target="_blank" rel="noopener noreferrer">Bootstrap</a> (MIT License) and <a href="https://icons.getbootstrap.com" target="_blank" rel="noopener noreferrer">Bootstrap Icons</a> (MIT License), both included with the app so it works offline.</li>
+    </ul>
+
+    <h3>5. Changes to these terms</h3>
+    <p>We may update this page from time to time. The &ldquo;Last updated&rdquo; date at the top shows when it last changed. Continuing to use the app means you accept the current version.</p>
+
+    <h3>6. Contact</h3>
+    <p>Questions or feedback? Write to <a href="mailto:m.debabrata3773@gmail.com?subject=OMR%20for%20U%20feedback">m.debabrata3773@gmail.com</a>.</p>
+  </div>
+
+  <footer class="legal-dialog__foot">
+    <button type="button" class="btn btn-omr-primary" data-legal-close>Close</button>
+  </footer>
+</dialog>
+      </main>
+
+      <footer class="home-footer">
+  <p class="mb-1">Works completely offline after first load. All exam data stays on your device.</p>
+  <p class="mb-0">&copy; 2026 OMR for U and Debabrata Mondal. All rights reserved.</p>
+</footer>
+    </div>
+  </section>
+
+  <!-- SCREEN B: OMR SHEET -->
+  <section id="screen-omr" class="app-screen" aria-label="OMR Answer Sheet" hidden>
+    <header class="omr-topbar">
+      <div class="omr-topbar__inner">
+        <div class="omr-topbar__candidate">
+          <span id="omr-candidate-name" class="omr-candidate-name"></span>
+          <span id="omr-answered-count" class="omr-answered-count">0/100 answered</span>
+        </div>
+
+        <div class="omr-topbar__center">
+          <div id="omr-timer-badge" class="timer-badge" aria-live="off">
+            <i class="bi bi-clock" aria-hidden="true"></i>
+            <span id="omr-timer-text">00:00</span>
+          </div>
+          <button type="button" id="omr-pause-btn" class="btn btn-omr-outline btn-sm" hidden>
+            <i class="bi bi-pause-fill me-1" aria-hidden="true"></i>Pause
+          </button>
+        </div>
+
+        <div class="omr-topbar__actions">
+          <button type="button" id="omr-return-focus-chip" class="status-pill" hidden>
+            <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span>Return to focus mode</span>
+          </button>
+          <span class="status-pill" data-connectivity-pill aria-live="polite">
+            <i class="bi bi-wifi" aria-hidden="true"></i><span>Online</span>
+          </span>
+          <button
+            type="button"
+            id="omr-focus-btn"
+            class="btn btn-omr-outline btn-sm"
+            aria-label="Enter focus mode"
+            aria-pressed="false"
+            title="Focus mode"
+          >
+            <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="omr-submit-btn" class="btn btn-omr-primary btn-sm">
+            Submit
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Unlimited Mode Pause Overlay -->
+    <div id="omr-pause-overlay" class="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-overlay-title" hidden>
+      <div class="pause-overlay__card">
+        <i class="bi bi-pause-circle pause-overlay__icon" aria-hidden="true"></i>
+        <h2 id="pause-overlay-title" class="pause-overlay__title">Practice Paused</h2>
+        <p class="pause-overlay__desc">Questions are hidden while paused. Press Resume, Space, or P to continue.</p>
+        <button type="button" id="omr-resume-overlay-btn" class="btn btn-omr-primary">
+          <i class="bi bi-play-fill me-1" aria-hidden="true"></i>Resume Practice
+        </button>
+      </div>
+    </div>
+
+    <div id="omr-workspace" class="omr-workspace">
+      <div id="omr-grid" class="omr-grid" aria-label="Question bubbles"></div>
+
+      <aside class="palette-panel" aria-label="Question Palette">
+        <button
+          type="button"
+          id="palette-toggle-btn"
+          class="palette-toggle-btn"
+          aria-expanded="true"
+          aria-controls="palette-body"
+        >
+          <span>Question Palette</span>
+          <i class="bi bi-chevron-down" aria-hidden="true"></i>
+        </button>
+        <div id="palette-body">
+          <div class="palette-legend">
+            <span class="palette-legend__item"><span class="palette-dot palette-dot--answered"></span>Answered</span>
+            <span class="palette-legend__item"><span class="palette-dot palette-dot--unanswered"></span>Unanswered</span>
+            <span class="palette-legend__item"><span class="palette-dot palette-dot--flagged"></span>Flagged</span>
+          </div>
+          <div id="palette-grid" class="palette-grid"></div>
+          <p class="omr-kbd-hint mb-0">
+            Shortcuts: <kbd>↑</kbd>/<kbd>↓</kbd> move row, <kbd>A–E</kbd> or <kbd>1–5</kbd> mark, <kbd>Backspace</kbd> clear.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SCREEN C: REVIEW -->
+  <section id="screen-review" class="app-screen" aria-label="Exam Review" hidden>
+    <header class="review-topbar">
+      <div class="review-topbar__inner">
+        <div class="review-topbar__row no-print">
+          <button type="button" id="end-exam-btn" class="btn btn-omr-outline btn-sm">
+            <i class="bi bi-box-arrow-left me-1" aria-hidden="true"></i>End Exam
+          </button>
+          <span class="status-pill" data-connectivity-pill aria-live="polite">
+            <i class="bi bi-wifi" aria-hidden="true"></i><span>Online</span>
+          </span>
+        </div>
+
+        <div id="print-only-header" class="print-only-header fw-bold fs-5"></div>
+
+        <div class="review-summary-strip" aria-live="polite">
+          <div class="summary-stat summary-stat--correct">
+            <div class="summary-stat__label">Correct</div>
+            <div id="stat-correct" class="summary-stat__value">0</div>
+          </div>
+          <div class="summary-stat summary-stat--wrong">
+            <div class="summary-stat__label">Wrong</div>
+            <div id="stat-wrong" class="summary-stat__value">0</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat__label">Unmarked</div>
+            <div id="stat-unchecked" class="summary-stat__value">0</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat__label">Skipped</div>
+            <div id="stat-skipped" class="summary-stat__value">0</div>
+          </div>
+          <div class="summary-stat summary-stat--score">
+            <div class="summary-stat__label">Score</div>
+            <div id="stat-score" class="summary-stat__value">0</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat__label">Accuracy</div>
+            <div id="stat-accuracy" class="summary-stat__value">-</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat__label">Avg / Q</div>
+            <div id="stat-avg-time" class="summary-stat__value">-</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat__label">Time</div>
+            <div id="stat-time" class="summary-stat__value">0s</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="review-main">
+      <!-- Mini Result Dashboard (Collapsible, SVG-only, offline) -->
+      <section class="omr-card dashboard-card no-print" aria-label="Result Dashboard">
+        <button
+          type="button"
+          id="dashboard-toggle-btn"
+          class="dashboard-toggle-btn"
+          aria-expanded="true"
+          aria-controls="dashboard-body"
+        >
+          <span><i class="bi bi-bar-chart-line me-2" aria-hidden="true"></i>Result Dashboard</span>
+          <i class="bi bi-chevron-down" aria-hidden="true"></i>
+        </button>
+
+        <div id="dashboard-body" class="dashboard-body">
+          <div class="dashboard-top">
+            <div class="dashboard-donut-wrap">
+              <svg id="dashboard-donut-svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Result breakdown">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#E2E8F0" stroke-width="14"></circle>
+                <circle id="donut-seg-correct" cx="60" cy="60" r="46" fill="none" stroke="#16A34A" stroke-width="14" stroke-dasharray="0 289.03" transform="rotate(-90 60 60)"></circle>
+                <circle id="donut-seg-wrong" cx="60" cy="60" r="46" fill="none" stroke="#DC2626" stroke-width="14" stroke-dasharray="0 289.03" transform="rotate(-90 60 60)"></circle>
+                <circle id="donut-seg-unchecked" cx="60" cy="60" r="46" fill="none" stroke="#93C5FD" stroke-width="14" stroke-dasharray="0 289.03" transform="rotate(-90 60 60)"></circle>
+                <circle id="donut-seg-skipped" cx="60" cy="60" r="46" fill="none" stroke="#CBD5E1" stroke-width="14" stroke-dasharray="0 289.03" transform="rotate(-90 60 60)"></circle>
+                <text id="donut-center-pct" x="60" y="65" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">-</text>
+              </svg>
+              <p id="donut-text-fallback" class="visually-hidden"></p>
+            </div>
+
+            <div class="dashboard-tiles">
+              <div class="dash-tile">
+                <span class="dash-tile__label">Score</span>
+                <span id="dash-score" class="dash-tile__value">0</span>
+              </div>
+              <div class="dash-tile">
+                <span class="dash-tile__label">Accuracy</span>
+                <span id="dash-accuracy" class="dash-tile__value">-</span>
+              </div>
+              <div class="dash-tile">
+                <span class="dash-tile__label">Attempted</span>
+                <span id="dash-attempted" class="dash-tile__value">0/0</span>
+              </div>
+              <div class="dash-tile">
+                <span class="dash-tile__label">Avg time / Q</span>
+                <span id="dash-avg-time" class="dash-tile__value">-</span>
+              </div>
+              <div class="dash-tile">
+                <span class="dash-tile__label">Total time</span>
+                <span id="dash-total-time" class="dash-tile__value">0s</span>
+              </div>
+              <div class="dash-tile">
+                <span class="dash-tile__label">Net marks</span>
+                <span id="dash-net-marks" class="dash-tile__value">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-spark-wrap">
+            <div class="dashboard-spark-label">Time &amp; status per question (tap a bar to jump)</div>
+            <svg id="dashboard-spark-svg" class="dashboard-spark-svg" viewBox="0 0 600 44" preserveAspectRatio="none" role="img" aria-label="Question bar strip"></svg>
+            <p id="spark-text-fallback" class="visually-hidden"></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="review-toolbar no-print">
+        <div id="review-filter-group" class="filter-chips" role="group" aria-label="Filter questions">
+          <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-chip" data-filter="correct" aria-pressed="false">Correct</button>
+          <button type="button" class="filter-chip" data-filter="wrong" aria-pressed="false">Wrong</button>
+          <button type="button" class="filter-chip" data-filter="unchecked" aria-pressed="false">Unchecked</button>
+          <button type="button" class="filter-chip" data-filter="skipped" aria-pressed="false">Skipped</button>
+          <button type="button" class="filter-chip" data-filter="flagged" aria-pressed="false">Flagged</button>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" id="copy-summary-btn" class="btn btn-omr-outline btn-sm">
+            <i class="bi bi-clipboard me-1" aria-hidden="true"></i>Copy summary
+          </button>
+          <button type="button" id="print-result-btn" class="btn btn-omr-outline btn-sm">
+            <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Download PDF
+          </button>
+        </div>
+      </div>
+
+      <div id="review-list" class="review-list"></div>
+
+      <div class="omr-card-surface review-history-optin no-print">
+        <input type="checkbox" id="save-history-toggle" class="form-check-input mt-0">
+        <label for="save-history-toggle" class="form-check-label">
+          Save this result summary to local History before ending
+        </label>
+      </div>
+    </main>
+  </section>
+
+  <!-- Shared Confirm Dialog -->
+  <dialog id="app-confirm-dialog" class="omr-dialog" aria-labelledby="confirm-dialog-title">
+    <div class="omr-dialog__header">
+      <h3 id="confirm-dialog-title" class="omr-dialog__title">Confirm</h3>
+    </div>
+    <div id="confirm-dialog-body" class="omr-dialog__body"></div>
+    <div class="omr-dialog__footer">
+      <button type="button" id="confirm-dialog-cancel" class="btn btn-omr-outline">Cancel</button>
+      <button type="button" id="confirm-dialog-ok" class="btn btn-omr-primary">Confirm</button>
+    </div>
+  </dialog>
+
+  <!-- History Dialog -->
+  <dialog id="history-dialog" class="omr-dialog" aria-labelledby="history-dialog-title">
+    <div class="omr-dialog__header">
+      <h3 id="history-dialog-title" class="omr-dialog__title">Saved Practice History</h3>
+      <button type="button" id="history-dialog-close" class="btn-close" aria-label="Close"></button>
+    </div>
+    <div id="history-dialog-body" class="omr-dialog__body"></div>
+  </dialog>
+
+  <!-- Dedicated Print / PDF Report Container (hidden on screen, shown in @media print) -->
+  <div id="printReport" class="print-report" aria-hidden="true"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/legal.js"></script>
+</body>
+</html>

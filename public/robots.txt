@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://omr-practice.web.app/sitemap.xml
